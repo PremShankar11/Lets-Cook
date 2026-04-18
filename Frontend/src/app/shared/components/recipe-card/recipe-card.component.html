@@ -1,0 +1,44 @@
+<div class="recipe-card" *ngIf="recipe">
+  <div class="recipe-image">
+    <img [src]="getImageUrl()" [alt]="recipe.title" loading="lazy">
+    <div class="recipe-overlay">
+      <div class="view-btn">View Recipe</div>
+      <button 
+        class="heart-btn" 
+        [class.favourited]="recipe.isFavourite"
+        (click)="onHeartClick($event)"
+        *ngIf="showHeartIcon">
+        ❤️
+      </button>
+    </div>
+  </div>
+  
+  <div class="recipe-content">
+    <h3 class="recipe-title">{{ recipe.title }}</h3>
+    
+    <div class="recipe-meta" *ngIf="searchType === 'ingredients'">
+      <span class="meta-item used">
+        ✓ {{ recipe.usedIngredientCount || 0 }} ingredients used
+      </span>
+      <span class="meta-item missed" *ngIf="recipe.missedIngredientCount > 0">
+        ✗ {{ recipe.missedIngredientCount }} missing
+      </span>
+    </div>
+    
+    <p class="recipe-summary" *ngIf="recipe.summary">
+      {{ truncateText(recipe.summary) }}
+    </p>
+    
+    <div class="recipe-stats" *ngIf="searchType === 'name'">
+      <span class="stat" *ngIf="recipe.readyInMinutes">
+        🕒 {{ recipe.readyInMinutes }} min
+      </span>
+      <span class="stat" *ngIf="recipe.servings">
+        🍽️ {{ recipe.servings }} servings
+      </span>
+      <span class="stat" *ngIf="recipe.healthScore">
+        💪 {{ recipe.healthScore }}/100
+      </span>
+    </div>
+  </div>
+</div>

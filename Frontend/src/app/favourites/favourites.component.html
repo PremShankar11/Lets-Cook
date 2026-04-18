@@ -1,0 +1,59 @@
+<app-header></app-header>
+
+<main class="content">
+  <div class="favourites-header">
+    <button class="back-btn" (click)="goBack()">
+      ← Back to Home
+    </button>
+    <div class="favourites-info">
+      <h1>My Favourite Recipes</h1>
+      <p class="favourites-subtitle" *ngIf="favourites.length > 0">
+        You have {{ favourites.length }} favourite recipe{{ favourites.length !== 1 ? 's' : '' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Loading your favourite recipes...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-container" *ngIf="errorMessage && !loading">
+    <div class="error-message">
+      <span class="error-icon">⚠️</span>
+      {{ errorMessage }}
+      <button class="retry-btn" (click)="loadFavourites()">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Favourites Grid -->
+  <div class="favourites-section" *ngIf="!loading && favourites.length > 0">
+    <div class="recipes-grid">
+      <div *ngFor="let recipe of favourites; trackBy: trackByRecipeId" 
+           class="recipe-wrapper" 
+           (click)="onRecipeClick(recipe)">
+        <app-recipe-card 
+          [recipe]="recipe" 
+          [searchType]="'name'"
+          (favouriteToggle)="onFavouriteToggle($event)">
+        </app-recipe-card>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Favourites -->
+  <div class="no-favourites" *ngIf="!loading && favourites.length === 0 && !errorMessage">
+    <div class="no-favourites-content">
+      <div class="no-favourites-icon">💔</div>
+      <h3>No favourite recipes yet</h3>
+      <p>Start exploring recipes and add them to your favourites!</p>
+      <button class="explore-btn" (click)="goToHome()">
+        Explore Recipes
+      </button>
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>

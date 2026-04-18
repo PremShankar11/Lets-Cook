@@ -1,0 +1,83 @@
+<app-header></app-header>
+
+<main class="content">
+  <!-- Welcome Message for Non-logged Users -->
+  <div class="welcome-message" *ngIf="!currentUser && !searchType && !isAnimating" [@fadeIn]>
+    <div class="welcome-container">
+      <h2>Welcome to Let's Cook! 🍳</h2>
+      <p>Discover amazing recipes and cook delicious meals. Please log in to start searching for recipes.</p>
+      <button class="login-prompt-btn" (click)="goToLogin()">Login to Get Started</button>
+    </div>
+  </div>
+
+  <!-- Search Type Selection -->
+  <div class="search-selection" *ngIf="currentUser && !searchType && !isAnimating" [@fadeIn]>
+    <div class="selection-container">
+      <h2>How would you like to search?</h2>
+      <div class="search-options">
+        <div class="search-option" (click)="selectSearchType('ingredients')" [@slideInLeft]>
+          <div class="option-icon">🥕</div>
+          <h3>Search by Ingredients</h3>
+          <p>Find recipes using ingredients you already have</p>
+        </div>
+        <div class="search-option" (click)="selectSearchType('name')" [@slideInRight]>
+          <div class="option-icon">🔍</div>
+          <h3>Search by Recipe Name</h3>
+          <p>Look for specific recipes by their name</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Interface -->
+  <div class="search-interface" *ngIf="searchType && !isAnimating" [@slideInUp]>
+    <div class="search-header">
+      <button class="back-btn" (click)="backToSelection()">
+        ← Back to Options
+      </button>
+      <h2 *ngIf="searchType === 'ingredients'" [@fadeIn]>Search by Ingredients</h2>
+      <h2 *ngIf="searchType === 'name'" [@fadeIn]>Search by Recipe Name</h2>
+    </div>
+    
+    <div class="search-form" [@slideInUp]>
+      <div class="search-input-group">
+        <div class="selected-type-indicator">
+          <span class="type-icon" *ngIf="searchType === 'ingredients'">🥕</span>
+          <span class="type-icon" *ngIf="searchType === 'name'">🔍</span>
+          <span class="type-text">{{ searchType === 'ingredients' ? 'Ingredients Search' : 'Recipe Name Search' }}</span>
+        </div>
+        
+        <textarea 
+          *ngIf="searchType === 'ingredients'"
+          [(ngModel)]="searchQuery"
+          [placeholder]="placeholderText"
+          rows="4"
+          class="search-input">
+        </textarea>
+        <input 
+          *ngIf="searchType === 'name'"
+          type="text"
+          [(ngModel)]="searchQuery"
+          [placeholder]="placeholderText"
+          class="search-input"
+          (keyup.enter)="onSearch()">
+            
+        <button 
+          class="search-btn" 
+          (click)="onSearch()" 
+          [disabled]="!searchQuery.trim()">
+          <span class="btn-icon">🔍</span>
+          <span>Find Recipes</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Animation -->
+  <div class="loading-overlay" *ngIf="isAnimating">
+    <div class="loading-spinner"></div>
+  </div>
+</main>
+
+<app-footer></app-footer>
+

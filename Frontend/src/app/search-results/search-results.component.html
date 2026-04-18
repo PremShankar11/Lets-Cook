@@ -1,0 +1,130 @@
+<app-header></app-header>
+
+<main class="content">
+  <div class="search-header">
+    <button class="back-btn" (click)="goBack()">
+      ← Back to Home
+    </button>
+    <div class="search-info">
+      <h1>Search Results</h1>
+      <p class="search-query">
+        <span class="search-type">{{ searchType === 'ingredients' ? 'Ingredients' : 'Recipe Name' }}:</span>
+        "{{ searchQuery }}"
+      </p>
+    </div>
+  </div>
+
+  <!-- New Search Bar -->
+  <div class="new-search-section">
+    <div class="search-form">
+      <div class="search-type-selector">
+        <button 
+          class="type-btn" 
+          [class.active]="newSearchType === 'ingredients'"
+          (click)="setNewSearchType('ingredients')">
+          🥕 Ingredients
+        </button>
+        <button 
+          class="type-btn" 
+          [class.active]="newSearchType === 'name'"
+          (click)="setNewSearchType('name')">
+          🔍 Recipe Name
+        </button>
+      </div>
+      <div class="search-input-group">
+        <input 
+          type="text"
+          [(ngModel)]="newSearchQuery"
+          [placeholder]="newSearchType === 'ingredients' ? 'Enter ingredients (e.g., chicken, rice, tomato)' : 'Enter recipe name'"
+          class="search-input"
+          (keyup.enter)="performNewSearch()">
+        <button 
+          class="search-btn" 
+          (click)="performNewSearch()" 
+          [disabled]="!newSearchQuery.trim()">
+          🔍 Search
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Searching for delicious recipes...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-container" *ngIf="errorMessage && !loading">
+    <div class="error-message">
+      <span class="error-icon">⚠️</span>
+      {{ errorMessage }}
+      <button class="retry-btn" (click)="performSearch()">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section" *ngIf="!loading && recipes.length > 0">
+    <div class="results-header">
+      <h2>Found {{ totalResults }} recipe{{ totalResults !== 1 ? 's' : '' }}</h2>
+      <p class="results-subtitle">Page {{ currentPage }} of {{ totalPages }}</p>
+    </div>
+    
+    <div class="recipes-grid">
+      <div *ngFor="let recipe of recipes; trackBy: trackByRecipeId" 
+           class="recipe-wrapper" 
+           (click)="onRecipeClick(recipe)">
+        <app-recipe-card 
+          [recipe]="recipe" 
+          [searchType]="searchType"
+          (favouriteToggle)="onFavouriteToggle($event)">
+        </app-recipe-card>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="showPagination">
+      <button 
+        class="page-btn prev-btn" 
+        (click)="prevPage()" 
+        [disabled]="currentPage === 1">
+        <span class="btn-icon">←</span>
+        <span>Previous</span>
+      </button>
+      
+      <div class="page-info">
+        <div class="page-numbers">
+          <span class="current-page">{{ currentPage }}</span>
+          <span class="page-separator">of</span>
+          <span class="total-pages">{{ totalPages }}</span>
+        </div>
+        <div class="results-info">
+          Showing {{ (currentPage - 1) * recipesPerPage + 1 }}-{{ Math.min(currentPage * recipesPerPage, totalResults) }} of {{ totalResults }}
+        </div>
+      </div>
+      
+      <button 
+        class="page-btn next-btn" 
+        (click)="nextPage()" 
+        [disabled]="currentPage >= totalPages">
+        <span>Next</span>
+        <span class="btn-icon">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- No Results -->
+  <div class="no-results" *ngIf="!loading && recipes.length === 0 && searchQuery && !errorMessage">
+    <div class="no-results-content">
+      <div class="no-results-icon">😔</div>
+      <h3>No recipes found</h3>
+      <p>We couldn't find any recipes for "{{ searchQuery }}"</p>
+      <p>Try different {{ searchType === 'ingredients' ? 'ingredients' : 'search terms' }} or check your spelling.</p>
+      <button class="back-home-btn" (click)="goBack()">
+        Search Again
+      </button>
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>

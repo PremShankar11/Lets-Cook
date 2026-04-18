@@ -1,0 +1,167 @@
+<app-header></app-header>
+
+<main class="content">
+  <!-- Back Button -->
+  <div class="back-section">
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-icon">←</span>
+      <span>Back to Results</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Loading recipe details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="errorMessage && !loading">
+    <div class="error-message">
+      <span class="error-icon">⚠️</span>
+      <h3>Oops! Something went wrong</h3>
+      <p>{{ errorMessage }}</p>
+      <button class="retry-btn" (click)="loadRecipeDetails()">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Recipe Details -->
+  <div class="recipe-container" *ngIf="recipe && !loading">
+    <!-- Recipe Header -->
+    <div class="recipe-header">
+      <div class="recipe-image-container">
+        <img [src]="getImageUrl()" [alt]="recipe.title" class="recipe-image">
+        <div class="recipe-overlay">
+          <div class="recipe-stats">
+            <div class="stat" *ngIf="recipe.readyInMinutes">
+              <span class="stat-icon">🕒</span>
+              <span>{{ formatTime(recipe.readyInMinutes) }}</span>
+            </div>
+            <div class="stat" *ngIf="recipe.servings">
+              <span class="stat-icon">🍽️</span>
+              <span>{{ recipe.servings }} servings</span>
+            </div>
+            <div class="stat" *ngIf="recipe.healthScore">
+              <span class="stat-icon">💪</span>
+              <span>{{ recipe.healthScore }}/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="recipe-info">
+        <div class="title-section">
+          <h1 class="recipe-title">{{ recipe.title }}</h1>
+          <button 
+            class="favourite-btn" 
+            [class.favourited]="recipe.isFavourite"
+            (click)="toggleFavourite()"
+            *ngIf="isLoggedIn()">
+            <span class="heart-icon">❤️</span>
+            <span>{{ recipe.isFavourite ? 'Remove from Favourites' : 'Add to Favourites' }}</span>
+          </button>
+        </div>
+        <p class="recipe-summary" *ngIf="recipe.summary">
+          {{ stripHtml(recipe.summary) }}
+        </p>
+        
+        <div class="recipe-meta">
+          <div class="meta-item" *ngIf="recipe.cuisines && recipe.cuisines.length > 0">
+            <strong>Cuisine:</strong> {{ recipe.cuisines.join(', ') }}
+          </div>
+          <div class="meta-item" *ngIf="recipe.dishTypes && recipe.dishTypes.length > 0">
+            <strong>Dish Type:</strong> {{ recipe.dishTypes.join(', ') }}
+          </div>
+          <div class="meta-item" *ngIf="recipe.diets && recipe.diets.length > 0">
+            <strong>Diet:</strong> {{ recipe.diets.join(', ') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipe Content -->
+    <div class="recipe-content">
+      <!-- Ingredients -->
+      <div class="ingredients-section" *ngIf="recipe.extendedIngredients && recipe.extendedIngredients.length > 0">
+        <h2 class="section-title">
+          <span class="title-icon">🥕</span>
+          Ingredients
+        </h2>
+        <div class="ingredients-grid">
+          <div *ngFor="let ingredient of recipe.extendedIngredients" class="ingredient-item">
+            <img 
+              *ngIf="ingredient.image" 
+              [src]="'https://spoonacular.com/cdn/ingredients_100x100/' + ingredient.image" 
+              [alt]="ingredient.name"
+              class="ingredient-image">
+            <div class="ingredient-info">
+              <span class="ingredient-amount">{{ ingredient.amount }} {{ ingredient.unit }}</span>
+              <span class="ingredient-name">{{ ingredient.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions -->
+      <div class="instructions-section" *ngIf="recipe.analyzedInstructions && recipe.analyzedInstructions.length > 0">
+        <h2 class="section-title">
+          <span class="title-icon">📝</span>
+          Instructions
+        </h2>
+        <div class="instructions-list">
+          <div *ngFor="let instructionGroup of recipe.analyzedInstructions" class="instruction-group">
+            <h3 *ngIf="instructionGroup.name" class="instruction-group-title">{{ instructionGroup.name }}</h3>
+            <ol class="steps-list">
+              <li *ngFor="let step of instructionGroup.steps" class="step-item">
+                <div class="step-number">{{ step.number }}</div>
+                <div class="step-content">
+                  <p class="step-instruction">{{ step.step }}</p>
+                  <div *ngIf="step.ingredients && step.ingredients.length > 0" class="step-ingredients">
+                    <strong>Ingredients:</strong>
+                    <span *ngFor="let ing of step.ingredients; let last = last">
+                      {{ ing.name }}<span *ngIf="!last">, </span>
+                    </span>
+                  </div>
+                  <div *ngIf="step.equipment && step.equipment.length > 0" class="step-equipment">
+                    <strong>Equipment:</strong>
+                    <span *ngFor="let eq of step.equipment; let last = last">
+                      {{ eq.name }}<span *ngIf="!last">, </span>
+                    </span>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info -->
+      <div class="additional-info" *ngIf="recipe.winePairing || recipe.tips">
+        <h2 class="section-title">
+          <span class="title-icon">✨</span>
+          Additional Information
+        </h2>
+        
+        <div class="info-card" *ngIf="recipe.winePairing && recipe.winePairing.pairingText">
+          <h3>🍷 Wine Pairing</h3>
+          <p>{{ recipe.winePairing.pairingText }}</p>
+          <div *ngIf="recipe.winePairing.productMatches && recipe.winePairing.productMatches.length > 0" class="wine-matches">
+            <h4>Recommended Wines:</h4>
+            <ul>
+              <li *ngFor="let wine of recipe.winePairing.productMatches.slice(0, 3)">
+                {{ wine.title }} - {{ wine.description }}
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="info-card" *ngIf="recipe.tips">
+          <h3>💡 Tips</h3>
+          <p>{{ recipe.tips }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>

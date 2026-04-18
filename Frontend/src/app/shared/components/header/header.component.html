@@ -1,0 +1,29 @@
+<header class="header">
+  <div class="header-content">
+    <div class="header-left">
+      <h1 class="logo" (click)="goHome()">🍳 Let's Cook</h1>
+      <p class="welcome-text">
+        <span *ngIf="currentUser">Welcome, {{ currentUser }}!</span>
+        <span *ngIf="!currentUser">Welcome!</span>
+      </p>
+    </div>
+    
+    <nav class="header-nav" *ngIf="currentUser">
+      <a routerLink="/home" routerLinkActive="active" class="nav-link">
+        <span>🏠</span> Home
+      </a>
+      <a routerLink="/favourites" routerLinkActive="active" class="nav-link">
+        <span>❤️</span> Favourites
+      </a>
+    </nav>
+    
+    <div class="header-right">
+      <button *ngIf="currentUser" class="logout-btn" (click)="logout()">
+        <span>🚪</span> Logout
+      </button>
+      <button *ngIf="!currentUser" class="login-btn" (click)="goToLogin()">
+        <span>🔑</span> Login
+      </button>
+    </div>
+  </div>
+</header>
